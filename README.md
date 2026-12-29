@@ -18,6 +18,18 @@ The platform allows users to create room plans, place electrical elements, and a
 	•	Backend: Spring Boot (Java)
 	•	Database: PostgreSQL
 
+## 🐳 Run with Docker
+
+Start the whole site (database, backend, frontend) with one command from the repository root:
+
+```bash
+docker compose up --build
+```
+
+Then open http://localhost:3000 in a browser. The backend API is available through the same address at http://localhost:3000/api/.
+
+Optional: copy `.env.example` to `.env` and set your own values before the first start.
+
 ## 📄 Project Documentation
 
 📘 Report (Explanatory Note): 

@@ -1,0 +1,46 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-electroplan_db}
+      POSTGRES_USER: ${POSTGRES_USER:-electroplan}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-electroplan}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-electroplan} -d ${POSTGRES_DB:-electroplan_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    environment:
+      PORT: 8080
+      POSTGRES_URL: jdbc:postgresql://db:5432/
+      POSTGRES_DB: ${POSTGRES_DB:-electroplan_db}
+      POSTGRES_USER: ${POSTGRES_USER:-electroplan}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-electroplan}
+      TOKEN_SIGNING_KEY: ${TOKEN_SIGNING_KEY:-c2VjcmV0LWtleS1mb3ItZGV2ZWxvcG1lbnQtb25seS1jaGFuZ2UtaXQtaW4tcHJvZHVjdGlvbg==}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_APP_BASE_URL: ${VITE_APP_BASE_URL:-/api/}
+        VITE_APP_SECRET_KEY: ${VITE_APP_SECRET_KEY:-electroplan-dev-secret}
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
